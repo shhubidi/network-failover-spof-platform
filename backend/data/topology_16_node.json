@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "slug": "expanded-16-node",
+    "title": "Anonymized Multi-Site Regional Telecom Topology (16-Node Expanded)",
+    "description": "Expanded 4-tier synthetic regional network with dual VoIP cores, redundant hub routers, two fiber muxes, ESS hub, three field LSPs, two radio relays, and five remote endpoints.",
+    "note": "100% synthetic topology with illustrative routing costs and shared-fate groups — no live infrastructure data.",
+    "default_source": "CORE-1",
+    "default_target": "WELL-3"
+  },
+  "nodes": [
+    {"id": "CORE-1",   "label": "CORE-1\n(Primary VoIP)",   "role": "core_primary", "tier": 1, "x": 220, "y": 30},
+    {"id": "CORE-2",   "label": "CORE-2\n(Standby VoIP)",   "role": "core_standby", "tier": 1, "x": 520, "y": 30},
+    {"id": "HUB-RTR1", "label": "HUB-RTR1\n(Main Hub A)",   "role": "hub_router",   "tier": 1, "x": 220, "y": 140},
+    {"id": "HUB-RTR2", "label": "HUB-RTR2\n(Main Hub B)",   "role": "hub_router",   "tier": 1, "x": 520, "y": 140},
+    {"id": "OFC-MUX1", "label": "OFC-MUX1\n(West Mux)",     "role": "mux",          "tier": 2, "x": 100, "y": 260},
+    {"id": "ESS-HUB",  "label": "ESS-HUB\n(Central ESS)",   "role": "ess",          "tier": 2, "x": 370, "y": 260},
+    {"id": "OFC-MUX2", "label": "OFC-MUX2\n(East Mux)",     "role": "mux",          "tier": 2, "x": 640, "y": 260},
+    {"id": "LSP-1",    "label": "LSP-1\n(West Field)",      "role": "lsp",          "tier": 2, "x": 100, "y": 390},
+    {"id": "LSP-2",    "label": "LSP-2\n(Central Field)",   "role": "lsp",          "tier": 2, "x": 370, "y": 390},
+    {"id": "LSP-3",    "label": "LSP-3\n(East Field)",      "role": "lsp",          "tier": 2, "x": 640, "y": 390},
+    {"id": "RELAY-1",  "label": "RELAY-1\n(West Tower)",    "role": "relay",        "tier": 3, "x": 100, "y": 510},
+    {"id": "RELAY-2",  "label": "RELAY-2\n(East Tower)",    "role": "relay",        "tier": 3, "x": 640, "y": 510},
+    {"id": "WELL-1",   "label": "WELL-1\n(Well Pad A)",     "role": "endpoint",     "tier": 4, "x": 10,  "y": 630},
+    {"id": "RIG-2",    "label": "RIG-2\n(Drilling Rig A)",  "role": "endpoint",     "tier": 4, "x": 190, "y": 630},
+    {"id": "WELL-3",   "label": "WELL-3\n(Well Pad B)",     "role": "endpoint",     "tier": 4, "x": 370, "y": 530},
+    {"id": "RIG-4",    "label": "RIG-4\n(Drilling Rig B)",  "role": "endpoint",     "tier": 4, "x": 640, "y": 630}
+  ],
+  "edges": [
+    {"u": "CORE-1",   "v": "CORE-2",   "type": "LAN",  "cost": 1,  "capacity": "High",   "shared_fate_group": "HUB-FLOOR"},
+    {"u": "CORE-1",   "v": "HUB-RTR1", "type": "OFC",  "cost": 1,  "capacity": "High",   "shared_fate_group": "HUB-RACK-A"},
+    {"u": "CORE-2",   "v": "HUB-RTR2", "type": "OFC",  "cost": 1,  "capacity": "High",   "shared_fate_group": "HUB-RACK-B"},
+    {"u": "HUB-RTR1", "v": "HUB-RTR2", "type": "OFC",  "cost": 1,  "capacity": "High",   "shared_fate_group": "HUB-FLOOR"},
+    {"u": "HUB-RTR1", "v": "OFC-MUX1", "type": "OFC",  "cost": 2,  "capacity": "High",   "shared_fate_group": "TRENCH-WEST"},
+    {"u": "HUB-RTR1", "v": "ESS-HUB",  "type": "OFC",  "cost": 2,  "capacity": "High",   "shared_fate_group": "TRENCH-SOUTH"},
+    {"u": "HUB-RTR2", "v": "ESS-HUB",  "type": "OFC",  "cost": 2,  "capacity": "High",   "shared_fate_group": "TRENCH-SOUTH"},
+    {"u": "HUB-RTR2", "v": "OFC-MUX2", "type": "OFC",  "cost": 2,  "capacity": "High",   "shared_fate_group": "TRENCH-EAST"},
+    {"u": "OFC-MUX1", "v": "ESS-HUB",  "type": "R",    "cost": 5,  "capacity": "Medium", "shared_fate_group": "MW-CORRIDOR-1"},
+    {"u": "ESS-HUB",  "v": "OFC-MUX2", "type": "R",    "cost": 5,  "capacity": "Medium", "shared_fate_group": "MW-CORRIDOR-1"},
+    {"u": "OFC-MUX1", "v": "LSP-1",    "type": "OFC",  "cost": 3,  "capacity": "High",   "shared_fate_group": "TRENCH-WEST"},
+    {"u": "ESS-HUB",  "v": "LSP-1",    "type": "R",    "cost": 6,  "capacity": "Medium", "shared_fate_group": "MW-WEST"},
+    {"u": "ESS-HUB",  "v": "LSP-2",    "type": "OFC",  "cost": 3,  "capacity": "High",   "shared_fate_group": "TRENCH-CENTRAL"},
+    {"u": "LSP-1",    "v": "LSP-2",    "type": "R",    "cost": 7,  "capacity": "Medium", "shared_fate_group": "MW-FIELD-LINK"},
+    {"u": "OFC-MUX2", "v": "LSP-3",    "type": "OFC",  "cost": 3,  "capacity": "High",   "shared_fate_group": "TRENCH-EAST"},
+    {"u": "ESS-HUB",  "v": "LSP-3",    "type": "VSAT", "cost": 15, "capacity": "Low",    "shared_fate_group": "SAT-BEAM-1"},
+    {"u": "LSP-1",    "v": "RELAY-1",  "type": "R",    "cost": 7,  "capacity": "Medium", "shared_fate_group": "MW-TOWER-W"},
+    {"u": "LSP-3",    "v": "RELAY-2",  "type": "R",    "cost": 7,  "capacity": "Medium", "shared_fate_group": "MW-TOWER-E"},
+    {"u": "RELAY-1",  "v": "WELL-1",   "type": "TDMA", "cost": 9,  "capacity": "Low",    "shared_fate_group": "RF-SECTOR-W"},
+    {"u": "RELAY-1",  "v": "RIG-2",    "type": "VSAT", "cost": 20, "capacity": "Low",    "shared_fate_group": "SAT-BEAM-2"},
+    {"u": "LSP-2",    "v": "WELL-3",   "type": "TDMA", "cost": 8,  "capacity": "Low",    "shared_fate_group": "RF-SECTOR-C"},
+    {"u": "RELAY-2",  "v": "RIG-4",    "type": "TDMA", "cost": 10, "capacity": "Low",    "shared_fate_group": "RF-SECTOR-E"}
+  ]
+}
