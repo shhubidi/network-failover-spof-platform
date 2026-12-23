@@ -6,7 +6,10 @@ from app.engine.graph_builder import (
     load_topology_file,
     resolve_shared_fate_edges,
 )
-from app.engine.spof import detect_spofs
+from app.engine.spof import (
+    detect_spofs,
+    suggest_backup_links,
+)
 
 __all__ = [
     "PRIORITY_ROLES",
@@ -17,4 +20,5 @@ __all__ = [
     "load_topology_file",
     "resolve_shared_fate_edges",
     "simulate",
+    "suggest_backup_links",
 ]

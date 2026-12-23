@@ -96,3 +96,12 @@ def test_bridge_cut_isolation_and_backup_link_fix():
     assert fixed["active_path"] is not None
     assert len(fixed["base_node_spofs"]) == 2
     assert len(fixed["base_link_spofs"]) == 2
+
+from app.engine import build_graph, suggest_backup_links
+
+def test_k_edge_augmentation_eliminates_bridges():
+    G = build_graph(_topo())
+    rec = suggest_backup_links(G, k=2)
+    assert rec["baseline_link_spof_count"] == 3
+    assert rec["after_all_link_spof_count"] == 0
+    assert len(rec["suggestions"]) >= 1
