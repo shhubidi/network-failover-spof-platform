@@ -12,6 +12,8 @@ engine = create_engine(DATABASE_URL, echo=False, connect_args=connect_args)
 
 
 def create_db_and_tables() -> None:
+    import app.models  # noqa: F401
+
     SQLModel.metadata.create_all(engine)
 
 
