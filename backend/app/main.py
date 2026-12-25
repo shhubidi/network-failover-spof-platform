@@ -1,7 +1,7 @@
 """FastAPI application entrypoint for the Network Failover & SPOF Platform."""
 from __future__ import annotations
 
-from app.routers import topologies
+from app.routers import simulations, topologies
 
 from contextlib import asynccontextmanager
 
@@ -38,6 +38,7 @@ app.add_middleware(
 )
 
 app.include_router(topologies.router)
+app.include_router(simulations.router)
 
 @app.get("/api/v1/health", tags=["System"])
 def health_check() -> dict[str, str]:
