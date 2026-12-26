@@ -1,0 +1,134 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --panel: #111827;
+  --panel-alt: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --blue: #2563eb;
+  --green: #16a34a;
+  --amber: #d97706;
+  --red: #dc2626;
+  --gold: #facc15;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, select, input {
+  font: inherit;
+  color: var(--text);
+}
+
+button {
+  cursor: pointer;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) { background: #334155; border-color: #475569; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: var(--blue); border-color: #3b82f6; }
+button.primary:hover:not(:disabled) { background: #1d4ed8; }
+button.danger { background: #7f1d1d; border-color: var(--red); }
+
+select, input[type="text"] {
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.topbar-title h1 { margin: 0; font-size: 1.05rem; }
+.topbar-title p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;
+  background: var(--panel-alt); border: 1px solid var(--border);
+}
+.badge.ok { border-color: var(--green); color: #86efac; }
+.badge.warn { border-color: var(--amber); color: #fcd34d; }
+.badge.err { border-color: var(--red); color: #fca5a5; }
+
+.main-layout {
+  display: grid; grid-template-columns: 310px 1fr; gap: 14px;
+  padding: 14px 20px 24px; flex: 1;
+}
+
+@media (max-width: 1024px) {
+  .main-layout { grid-template-columns: 1fr; }
+}
+
+.sidebar { display: flex; flex-direction: column; gap: 12px; }
+.workspace { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.card h2, .card h3 { margin: 0 0 10px; font-size: 0.92rem; }
+
+.canvas-wrapper {
+  height: 520px; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--border); background: #090e1a; position: relative;
+}
+
+.legend-bar {
+  display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.76rem;
+  color: var(--muted); padding: 8px 12px; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpi-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px;
+}
+.kpi-label { font-size: 0.74rem; color: var(--muted); }
+.kpi-value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+
+.status-banner {
+  padding: 10px 14px; border-radius: 8px; font-size: 0.88rem;
+  border: 1px solid var(--border);
+}
+.status-banner.success { background: rgba(22, 163, 74, 0.15); border-color: var(--green); }
+.status-banner.warning { background: rgba(217, 119, 6, 0.16); border-color: var(--amber); }
+.status-banner.error { background: rgba(220, 38, 38, 0.16); border-color: var(--red); }
+
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem;
+  padding: 3px 8px; border-radius: 999px; background: var(--panel-alt);
+  border: 1px solid var(--border);
+}
+.chip.active-fail { background: rgba(220, 38, 38, 0.25); border-color: var(--red); color: #fecaca; }
+.chip button { padding: 0 4px; border: none; background: transparent; font-size: 0.85rem; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.data-table th, .data-table td {
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+}
+.data-table th { color: var(--muted); font-weight: 600; background: #0f172a; }
+.table-scroll { overflow-x: auto; }
