@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, ShieldAlert } from "lucide-react";
 import { api, canonicalEdgeKey } from "./api/client";
 import { TopologyCanvas } from "./components/TopologyCanvas";
+import { ControlDrawer } from "./components/ControlDrawer";
+
 import type {
   EdgePair,
   ExtraEdgeSpec,
@@ -55,8 +57,8 @@ export default function App() {
         setSource(detail.meta.default_source ?? detail.nodes[0]?.id ?? "");
         setTarget(
           detail.meta.default_target ??
-            detail.nodes[detail.nodes.length - 1]?.id ??
-            ""
+          detail.nodes[detail.nodes.length - 1]?.id ??
+          ""
         );
         setFailedNodes([]);
         setFailedEdges([]);
@@ -154,6 +156,28 @@ export default function App() {
       <main className="main-layout">
         <aside className="sidebar">
           <div className="card">
+            {topology && (
+              <ControlDrawer
+                topology={topology}
+                source={source}
+                target={target}
+                onSourceChange={setSource}
+                onTargetChange={setTarget}
+                onApplyPreset={(p) => {
+                  setSource(p.source);
+                  setTarget(p.target);
+                  setFailedNodes(p.failedNodes);
+                  setFailedEdges(p.failedEdges);
+                  setFailedSfg(p.failedSfg);
+                }}
+                onClearAll={() => {
+                  setFailedNodes([]);
+                  setFailedEdges([]);
+                  setFailedSfg([]);
+                  setExtraEdges([]);
+                }}
+              />
+            )}
             <h2>Click-to-Fail Canvas</h2>
             <p style={{ fontSize: "0.82rem", color: "var(--muted)", margin: 0 }}>
               Click any node or link on the graph to fail or restore it in real time.
