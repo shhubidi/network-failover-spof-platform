@@ -22,6 +22,8 @@ interface Props {
   simulation: SimulationResponse | null;
   failedNodes: string[];
   extraEdges: ExtraEdgeSpec[];
+  onToggleNode: (nodeId: string) => void;
+  onToggleEdge: (u: string, v: string) => void;
 }
 
 export function TopologyCanvas({
@@ -29,6 +31,8 @@ export function TopologyCanvas({
   simulation,
   failedNodes,
   extraEdges,
+  onToggleNode,
+  onToggleEdge,
 }: Props) {
   const failedNodeSet = useMemo(() => new Set(failedNodes), [failedNodes]);
 
@@ -122,6 +126,8 @@ export function TopologyCanvas({
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
+          onNodeClick={(_evt, node) => onToggleNode(node.id)}
+          onEdgeClick={(_evt, edge) => onToggleEdge(edge.source, edge.target)}
           fitView
           fitViewOptions={{ padding: 0.18 }}
           proOptions={{ hideAttribution: true }}

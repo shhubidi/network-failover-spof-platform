@@ -1,18 +1,28 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, ShieldAlert } from "lucide-react";
+import { api, canonicalEdgeKey } from "./api/client";
 import { TopologyCanvas } from "./components/TopologyCanvas";
-import { api } from "./api/client";
 import type {
+  EdgePair,
+  ExtraEdgeSpec,
   SimulationResponse,
   TopologyDetail,
   TopologySummary,
 } from "./types/network";
 
 export default function App() {
-  const [apiOnline, setApiOnline] = useState<boolean>(false);
+  const [apiOnline, setApiOnline] = useState(false);
   const [topologies, setTopologies] = useState<TopologySummary[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [topology, setTopology] = useState<TopologyDetail | null>(null);
+
+  const [source, setSource] = useState("");
+  const [target, setTarget] = useState("");
+  const [failedNodes, setFailedNodes] = useState<string[]>([]);
+  const [failedEdges, setFailedEdges] = useState<EdgePair[]>([]);
+  const [failedSfg, setFailedSfg] = useState<string[]>([]);
+  const [extraEdges, setExtraEdges] = useState<ExtraEdgeSpec[]>([]);
+
   const [simulation, setSimulation] = useState<SimulationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,16 +52,16 @@ export default function App() {
         const detail = await api.getTopology(selectedId!);
         if (cancelled) return;
         setTopology(detail);
-        const sim = await api.runSimulation({
-          topology_id: detail.id,
-          source: detail.meta.default_source ?? detail.nodes[0]?.id,
-          target: detail.meta.default_target ?? detail.nodes[detail.nodes.length - 1]?.id,
-          failed_nodes: [],
-          failed_edges: [],
-          failed_sfg: [],
-          extra_edges: [],
-        });
-        if (!cancelled) setSimulation(sim);
+        setSource(detail.meta.default_source ?? detail.nodes[0]?.id ?? "");
+        setTarget(
+          detail.meta.default_target ??
+            detail.nodes[detail.nodes.length - 1]?.id ??
+            ""
+        );
+        setFailedNodes([]);
+        setFailedEdges([]);
+        setFailedSfg([]);
+        setExtraEdges([]);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Load failed");
       }
@@ -62,14 +72,52 @@ export default function App() {
     };
   }, [selectedId]);
 
+  useEffect(() => {
+    if (!topology || !source || !target) return;
+    let cancelled = false;
+    async function run() {
+      try {
+        setError(null);
+        const sim = await api.runSimulation({
+          topology_id: topology!.id,
+          source,
+          target,
+          failed_nodes: failedNodes,
+          failed_edges: failedEdges,
+          failed_sfg: failedSfg,
+          extra_edges: extraEdges,
+        });
+        if (!cancelled) setSimulation(sim);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Simulation failed");
+      }
+    }
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [topology, source, target, failedNodes, failedEdges, failedSfg, extraEdges]);
+
+  const toggleNode = useCallback((nodeId: string) => {
+    setFailedNodes((prev) =>
+      prev.includes(nodeId) ? prev.filter((n) => n !== nodeId) : [...prev, nodeId]
+    );
+  }, []);
+
+  const toggleEdge = useCallback((u: string, v: string) => {
+    const key = canonicalEdgeKey(u, v);
+    setFailedEdges((prev) =>
+      prev.some((e) => canonicalEdgeKey(e.u, e.v) === key)
+        ? prev.filter((e) => canonicalEdgeKey(e.u, e.v) !== key)
+        : [...prev, { u, v }]
+    );
+  }, []);
+
   const handleResetTopologies = async () => {
     try {
       const list = await api.resetTopologies();
       setTopologies(list);
-      if (selectedId) {
-        const detail = await api.getTopology(selectedId);
-        setTopology(detail);
-      }
+      if (selectedId) setTopology(await api.getTopology(selectedId));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Reset failed");
     }
@@ -86,7 +134,6 @@ export default function App() {
           <select
             value={selectedId ?? ""}
             onChange={(e) => setSelectedId(Number(e.target.value))}
-            aria-label="Select Topology"
           >
             {topologies.map((t) => (
               <option key={t.id} value={t.id}>
@@ -94,7 +141,7 @@ export default function App() {
               </option>
             ))}
           </select>
-          <button onClick={handleResetTopologies} title="Re-seed default synthetic topologies">
+          <button onClick={handleResetTopologies}>
             <RefreshCw size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
             Reset DB Seed
           </button>
@@ -107,13 +154,20 @@ export default function App() {
       <main className="main-layout">
         <aside className="sidebar">
           <div className="card">
-            <h2>Topology Overview</h2>
-            {topology ? (
-              <p style={{ fontSize: "0.84rem", color: "var(--muted)", margin: 0 }}>
-                {topology.description}
-              </p>
-            ) : (
-              <p style={{ fontSize: "0.84rem", color: "var(--muted)" }}>Loading topology...</p>
+            <h2>Click-to-Fail Canvas</h2>
+            <p style={{ fontSize: "0.82rem", color: "var(--muted)", margin: 0 }}>
+              Click any node or link on the graph to fail or restore it in real time.
+            </p>
+            {(failedNodes.length > 0 || failedEdges.length > 0) && (
+              <button
+                style={{ marginTop: 10, width: "100%" }}
+                onClick={() => {
+                  setFailedNodes([]);
+                  setFailedEdges([]);
+                }}
+              >
+                Restore All ({failedNodes.length} nodes, {failedEdges.length} links)
+              </button>
             )}
           </div>
         </aside>
@@ -125,15 +179,16 @@ export default function App() {
               {error}
             </div>
           )}
-          {topology && (<TopologyCanvas topology={topology} simulation={simulation} failedNodes={[]} extraEdges={[]} /> )}
-          <div className="card">
-            <h2>Connected Backend Snapshot</h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
-              {simulation
-                ? `${simulation.path_status} | Active Path: ${simulation.active_path?.join(" -> ") ?? "NONE"} | Baseline SPOFs: ${simulation.base_node_spofs.length} nodes, ${simulation.base_link_spofs.length} links`
-                : "Waiting for simulation response..."}
-            </p>
-          </div>
+          {topology && (
+            <TopologyCanvas
+              topology={topology}
+              simulation={simulation}
+              failedNodes={failedNodes}
+              extraEdges={extraEdges}
+              onToggleNode={toggleNode}
+              onToggleEdge={toggleEdge}
+            />
+          )}
         </section>
       </main>
     </div>
