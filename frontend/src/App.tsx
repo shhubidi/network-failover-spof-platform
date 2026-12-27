@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, ShieldAlert } from "lucide-react";
+import { TopologyCanvas } from "./components/TopologyCanvas";
 import { api } from "./api/client";
 import type {
   SimulationResponse,
@@ -124,6 +125,7 @@ export default function App() {
               {error}
             </div>
           )}
+          {topology && <TopologyCanvas topology={topology} extraEdges={[]} />}
           <div className="card">
             <h2>Connected Backend Snapshot</h2>
             <p style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
