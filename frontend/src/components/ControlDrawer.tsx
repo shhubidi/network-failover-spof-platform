@@ -1,119 +1,127 @@
-import { RotateCcw } from "lucide-react";
-import type { EdgePair, TopologyDetail } from "../types/network";
+import { RotateCcw, Zap } from "lucide-react";
+import type { EdgePair, ExtraEdgeSpec, TopologyDetail } from "../types/network";
 
 export interface PresetConfig {
-  label: string;
-  source: string;
-  target: string;
-  failedNodes: string[];
-  failedEdges: EdgePair[];
-  failedSfg: string[];
+    label: string;
+    source: string;
+    target: string;
+    failedNodes: string[];
+    failedEdges: EdgePair[];
+    failedSfg: string[];
 }
 
 const PRESETS_BY_SLUG: Record<string, PresetConfig[]> = {
-  "starter-10-node": [
-    {
-      label: "Healthy Baseline",
-      source: "CORE-1",
-      target: "LSP-1",
-      failedNodes: [],
-      failedEdges: [],
-      failedSfg: [],
-    },
-    {
-      label: "1. Primary Fiber Cut (HUB-RTR -- OFC-MUX)",
-      source: "CORE-1",
-      target: "LSP-1",
-      failedNodes: [],
-      failedEdges: [{ u: "HUB-RTR", v: "OFC-MUX" }],
-      failedSfg: [],
-    },
-    {
-      label: "2. Field Fiber Cut (VSAT Fallback to LSP-2)",
-      source: "CORE-1",
-      target: "LSP-2",
-      failedNodes: [],
-      failedEdges: [{ u: "HUB-RTR", v: "LSP-2" }],
-      failedSfg: [],
-    },
-    {
-      label: "3. Primary VoIP Down (CORE-1 -> Hot-Standby)",
-      source: "CORE-1",
-      target: "LSP-1",
-      failedNodes: ["CORE-1"],
-      failedEdges: [],
-      failedSfg: [],
-    },
-    {
-      label: "4. Hub Router Down (ESS Split Island)",
-      source: "CORE-1",
-      target: "LSP-1",
-      failedNodes: ["HUB-RTR"],
-      failedEdges: [],
-      failedSfg: [],
-    },
-    {
-      label: "5. Dual Cut Isolating LSP-1 (Local LSP)",
-      source: "CORE-1",
-      target: "WELL-1",
-      failedNodes: [],
-      failedEdges: [
-        { u: "OFC-MUX", v: "LSP-1" },
-        { u: "ESS-HUB", v: "LSP-1" },
-      ],
-      failedSfg: [],
-    },
-    {
-      label: "6. Bridge Cut (LSP-1 -- RELAY-1 Isolation)",
-      source: "CORE-1",
-      target: "WELL-1",
-      failedNodes: [],
-      failedEdges: [{ u: "LSP-1", v: "RELAY-1" }],
-      failedSfg: [],
-    },
-  ],
-  "expanded-16-node": [
-    {
-      label: "Healthy Baseline (CORE-1 -> WELL-3)",
-      source: "CORE-1",
-      target: "WELL-3",
-      failedNodes: [],
-      failedEdges: [],
-      failedSfg: [],
-    },
-    {
-      label: "West Trench Shared-Fate Cut (TRENCH-WEST)",
-      source: "CORE-1",
-      target: "WELL-1",
-      failedNodes: [],
-      failedEdges: [],
-      failedSfg: ["TRENCH-WEST"],
-    },
-    {
-      label: "South Trench Cut (Dual Hub Fiber Outage)",
-      source: "CORE-1",
-      target: "WELL-3",
-      failedNodes: [],
-      failedEdges: [],
-      failedSfg: ["TRENCH-SOUTH"],
-    },
-    {
-      label: "East Tower Isolation (LSP-3 -- RELAY-2)",
-      source: "CORE-1",
-      target: "RIG-4",
-      failedNodes: [],
-      failedEdges: [{ u: "LSP-3", v: "RELAY-2" }],
-      failedSfg: [],
-    },
-  ],
+    "starter-10-node": [
+        {
+            label: "Healthy Baseline",
+            source: "CORE-1",
+            target: "LSP-1",
+            failedNodes: [],
+            failedEdges: [],
+            failedSfg: [],
+        },
+        {
+            label: "1. Primary Fiber Cut (HUB-RTR -- OFC-MUX)",
+            source: "CORE-1",
+            target: "LSP-1",
+            failedNodes: [],
+            failedEdges: [{ u: "HUB-RTR", v: "OFC-MUX" }],
+            failedSfg: [],
+        },
+        {
+            label: "2. Field Fiber Cut (VSAT Fallback to LSP-2)",
+            source: "CORE-1",
+            target: "LSP-2",
+            failedNodes: [],
+            failedEdges: [{ u: "HUB-RTR", v: "LSP-2" }],
+            failedSfg: [],
+        },
+        {
+            label: "3. Primary VoIP Down (CORE-1 -> Hot-Standby)",
+            source: "CORE-1",
+            target: "LSP-1",
+            failedNodes: ["CORE-1"],
+            failedEdges: [],
+            failedSfg: [],
+        },
+        {
+            label: "4. Hub Router Down (ESS Split Island)",
+            source: "CORE-1",
+            target: "LSP-1",
+            failedNodes: ["HUB-RTR"],
+            failedEdges: [],
+            failedSfg: [],
+        },
+        {
+            label: "5. Dual Cut Isolating LSP-1 (Local LSP)",
+            source: "CORE-1",
+            target: "WELL-1",
+            failedNodes: [],
+            failedEdges: [
+                { u: "OFC-MUX", v: "LSP-1" },
+                { u: "ESS-HUB", v: "LSP-1" },
+            ],
+            failedSfg: [],
+        },
+        {
+            label: "6. Bridge Cut (LSP-1 -- RELAY-1 Isolation)",
+            source: "CORE-1",
+            target: "WELL-1",
+            failedNodes: [],
+            failedEdges: [{ u: "LSP-1", v: "RELAY-1" }],
+            failedSfg: [],
+        },
+    ],
+    "expanded-16-node": [
+        {
+            label: "Healthy Baseline (CORE-1 -> WELL-3)",
+            source: "CORE-1",
+            target: "WELL-3",
+            failedNodes: [],
+            failedEdges: [],
+            failedSfg: [],
+        },
+        {
+            label: "West Trench Shared-Fate Cut (TRENCH-WEST)",
+            source: "CORE-1",
+            target: "WELL-1",
+            failedNodes: [],
+            failedEdges: [],
+            failedSfg: ["TRENCH-WEST"],
+        },
+        {
+            label: "South Trench Cut (Dual Hub Fiber Outage)",
+            source: "CORE-1",
+            target: "WELL-3",
+            failedNodes: [],
+            failedEdges: [],
+            failedSfg: ["TRENCH-SOUTH"],
+        },
+        {
+            label: "East Tower Isolation (LSP-3 -- RELAY-2)",
+            source: "CORE-1",
+            target: "RIG-4",
+            failedNodes: [],
+            failedEdges: [{ u: "LSP-3", v: "RELAY-2" }],
+            failedSfg: [],
+        },
+    ],
 };
 
 interface Props {
   topology: TopologyDetail;
   source: string;
   target: string;
+  failedNodes: string[];
+  failedEdges: EdgePair[];
+  failedSfg: string[];
+  extraEdges: ExtraEdgeSpec[];
   onSourceChange: (val: string) => void;
   onTargetChange: (val: string) => void;
+  onToggleNode: (nodeId: string) => void;
+  onToggleEdge: (u: string, v: string) => void;
+  onToggleSfg: (group: string) => void;
+  onRemoveExtraEdge: (u: string, v: string) => void;
   onApplyPreset: (preset: PresetConfig) => void;
   onClearAll: () => void;
 }
@@ -122,8 +130,16 @@ export function ControlDrawer({
   topology,
   source,
   target,
+  failedNodes,
+  failedEdges,
+  failedSfg,
+  extraEdges,
   onSourceChange,
   onTargetChange,
+  onToggleNode,
+  onToggleEdge,
+  onToggleSfg,
+  onRemoveExtraEdge,
   onApplyPreset,
   onClearAll,
 }: Props) {
@@ -176,6 +192,57 @@ export function ControlDrawer({
                 >
                   {p.label}
                 </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
+          <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginBottom: 6 }}>
+            <Zap size={13} style={{ verticalAlign: "-2px", marginRight: 4 }} />
+            Shared-Fate Group (SFG) Outages
+          </div>
+          <div className="chip-list">
+            {topology.shared_fate_groups.map((grp) => {
+              const count = topology.edges.filter((e) => e.shared_fate_group === grp).length;
+              const active = failedSfg.includes(grp);
+              return (
+                <button
+                  key={grp}
+                  className={active ? "danger" : ""}
+                  style={{ fontSize: "0.72rem", padding: "3px 8px" }}
+                  onClick={() => onToggleSfg(grp)}
+                >
+                  {grp} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {(failedNodes.length > 0 || failedEdges.length > 0 || extraEdges.length > 0) && (
+          <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
+            <div style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
+              Active Overrides (click × to restore)
+            </div>
+            <div className="chip-list">
+              {failedNodes.map((n) => (
+                <span key={n} className="chip active-fail">
+                  Node: {n}
+                  <button onClick={() => onToggleNode(n)}>×</button>
+                </span>
+              ))}
+              {failedEdges.map((e) => (
+                <span key={`${e.u}-${e.v}`} className="chip active-fail">
+                  Link: {e.u}–{e.v}
+                  <button onClick={() => onToggleEdge(e.u, e.v)}>×</button>
+                </span>
+              ))}
+              {extraEdges.map((e) => (
+                <span key={`bk-${e.u}-${e.v}`} className="chip">
+                  +Backup: {e.u}–{e.v}
+                  <button onClick={() => onRemoveExtraEdge(e.u, e.v)}>×</button>
+                </span>
               ))}
             </div>
           </div>

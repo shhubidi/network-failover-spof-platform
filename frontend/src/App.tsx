@@ -115,6 +115,17 @@ export default function App() {
     );
   }, []);
 
+  const toggleSfg = useCallback((group: string) => {
+  setFailedSfg((prev) =>
+    prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
+  );
+}, []);
+
+const removeExtraEdge = useCallback((u: string, v: string) => {
+  const key = canonicalEdgeKey(u, v);
+  setExtraEdges((prev) => prev.filter((e) => canonicalEdgeKey(e.u, e.v) !== key));
+}, []);
+
   const handleResetTopologies = async () => {
     try {
       const list = await api.resetTopologies();
@@ -163,6 +174,14 @@ export default function App() {
                 target={target}
                 onSourceChange={setSource}
                 onTargetChange={setTarget}
+                failedNodes={failedNodes}
+                failedEdges={failedEdges}
+                failedSfg={failedSfg}
+                extraEdges={extraEdges}
+                onToggleNode={toggleNode}
+                onToggleEdge={toggleEdge}
+                onToggleSfg={toggleSfg}
+                onRemoveExtraEdge={removeExtraEdge}
                 onApplyPreset={(p) => {
                   setSource(p.source);
                   setTarget(p.target);
