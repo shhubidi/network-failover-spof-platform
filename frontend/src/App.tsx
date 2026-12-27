@@ -125,7 +125,7 @@ export default function App() {
               {error}
             </div>
           )}
-          {topology && <TopologyCanvas topology={topology} extraEdges={[]} />}
+          {topology && (<TopologyCanvas topology={topology} simulation={simulation} failedNodes={[]} extraEdges={[]} /> )}
           <div className="card">
             <h2>Connected Backend Snapshot</h2>
             <p style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
