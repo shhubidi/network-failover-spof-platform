@@ -3,6 +3,7 @@ import { RefreshCw, ShieldAlert } from "lucide-react";
 import { api, canonicalEdgeKey } from "./api/client";
 import { TopologyCanvas } from "./components/TopologyCanvas";
 import { ControlDrawer } from "./components/ControlDrawer";
+import { MetricsBar } from "./components/MetricsBar";
 
 import type {
   EdgePair,
@@ -222,6 +223,7 @@ const removeExtraEdge = useCallback((u: string, v: string) => {
               {error}
             </div>
           )}
+          {simulation && <MetricsBar simulation={simulation} />}
           {topology && (
             <TopologyCanvas
               topology={topology}
