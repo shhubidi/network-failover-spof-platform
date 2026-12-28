@@ -4,6 +4,7 @@ import { api, canonicalEdgeKey } from "./api/client";
 import { TopologyCanvas } from "./components/TopologyCanvas";
 import { ControlDrawer } from "./components/ControlDrawer";
 import { MetricsBar } from "./components/MetricsBar";
+import { BackupLinksPanel } from "./components/BackupLinksPanel";
 
 import type {
   EdgePair,
@@ -117,15 +118,22 @@ export default function App() {
   }, []);
 
   const toggleSfg = useCallback((group: string) => {
-  setFailedSfg((prev) =>
-    prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
-  );
-}, []);
+    setFailedSfg((prev) =>
+      prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
+    );
+  }, []);
 
-const removeExtraEdge = useCallback((u: string, v: string) => {
-  const key = canonicalEdgeKey(u, v);
-  setExtraEdges((prev) => prev.filter((e) => canonicalEdgeKey(e.u, e.v) !== key));
-}, []);
+  const removeExtraEdge = useCallback((u: string, v: string) => {
+    const key = canonicalEdgeKey(u, v);
+    setExtraEdges((prev) => prev.filter((e) => canonicalEdgeKey(e.u, e.v) !== key));
+  }, []);
+
+  const addExtraEdge = useCallback((edge: ExtraEdgeSpec) => {
+    const key = canonicalEdgeKey(edge.u, edge.v);
+    setExtraEdges((prev) =>
+      prev.some((e) => canonicalEdgeKey(e.u, e.v) === key) ? prev : [...prev, edge]
+    );
+  }, []);
 
   const handleResetTopologies = async () => {
     try {
@@ -196,6 +204,15 @@ const removeExtraEdge = useCallback((u: string, v: string) => {
                   setFailedSfg([]);
                   setExtraEdges([]);
                 }}
+              />
+            )}
+            {topology && (
+              <BackupLinksPanel
+                topologyId={topology.id}
+                topologySlug={topology.slug}
+                extraEdges={extraEdges}
+                onAddEdge={addExtraEdge}
+                onRemoveEdge={removeExtraEdge}
               />
             )}
             <h2>Click-to-Fail Canvas</h2>
