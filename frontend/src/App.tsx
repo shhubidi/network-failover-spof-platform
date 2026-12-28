@@ -6,6 +6,7 @@ import { ControlDrawer } from "./components/ControlDrawer";
 import { MetricsBar } from "./components/MetricsBar";
 import { BackupLinksPanel } from "./components/BackupLinksPanel";
 import { SiteStatusTable } from "./components/SiteStatusTable";
+import { ScenarioHistory } from "./components/ScenarioHistory";
 
 import type {
   EdgePair,
@@ -147,14 +148,14 @@ export default function App() {
   };
   const currentSimRequest = topology
     ? {
-        topology_id: topology.id,
-        source,
-        target,
-        failed_nodes: failedNodes,
-        failed_edges: failedEdges,
-        failed_sfg: failedSfg,
-        extra_edges: extraEdges,
-      }
+      topology_id: topology.id,
+      source,
+      target,
+      failed_nodes: failedNodes,
+      failed_edges: failedEdges,
+      failed_sfg: failedSfg,
+      extra_edges: extraEdges,
+    }
     : null;
 
   return (
@@ -281,6 +282,28 @@ export default function App() {
             <SiteStatusTable
               simulation={simulation}
               requestPayload={currentSimRequest}
+            />
+          )}
+          {topology && (
+            <ScenarioHistory
+              topologyId={topology.id}
+              currentRequest={{
+                topology_id: topology.id,
+                source,
+                target,
+                failed_nodes: failedNodes,
+                failed_edges: failedEdges,
+                failed_sfg: failedSfg,
+                extra_edges: extraEdges,
+              }}
+              onLoadScenario={(sc) => {
+                setSource(sc.source_node);
+                setTarget(sc.target_node);
+                setFailedNodes(sc.failed_nodes);
+                setFailedEdges(sc.failed_edges);
+                setFailedSfg(sc.failed_sfg);
+                setExtraEdges(sc.extra_edges);
+              }}
             />
           )}
         </section>
