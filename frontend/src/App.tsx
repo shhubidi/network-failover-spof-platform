@@ -5,6 +5,7 @@ import { TopologyCanvas } from "./components/TopologyCanvas";
 import { ControlDrawer } from "./components/ControlDrawer";
 import { MetricsBar } from "./components/MetricsBar";
 import { BackupLinksPanel } from "./components/BackupLinksPanel";
+import { SiteStatusTable } from "./components/SiteStatusTable";
 
 import type {
   EdgePair,
@@ -144,6 +145,17 @@ export default function App() {
       setError(err instanceof Error ? err.message : "Reset failed");
     }
   };
+  const currentSimRequest = topology
+    ? {
+        topology_id: topology.id,
+        source,
+        target,
+        failed_nodes: failedNodes,
+        failed_edges: failedEdges,
+        failed_sfg: failedSfg,
+        extra_edges: extraEdges,
+      }
+    : null;
 
   return (
     <div className="app-shell">
@@ -249,6 +261,26 @@ export default function App() {
               extraEdges={extraEdges}
               onToggleNode={toggleNode}
               onToggleEdge={toggleEdge}
+            />
+          )}
+          {topology && simulation && (
+            <SiteStatusTable
+              simulation={simulation}
+              requestPayload={{
+                topology_id: topology.id,
+                source,
+                target,
+                failed_nodes: failedNodes,
+                failed_edges: failedEdges,
+                failed_sfg: failedSfg,
+                extra_edges: extraEdges,
+              }}
+            />
+          )}
+          {currentSimRequest && simulation && (
+            <SiteStatusTable
+              simulation={simulation}
+              requestPayload={currentSimRequest}
             />
           )}
         </section>
