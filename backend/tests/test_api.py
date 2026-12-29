@@ -43,8 +43,12 @@ def test_health_and_seeded_topologies(client: TestClient):
     res = client.get("/api/v1/topologies")
     assert res.status_code == 200
     topos = res.json()
-    assert len(topos) == 2
-    assert {t["slug"] for t in topos} == {"starter-10-node", "expanded-16-node"}
+    assert len(topos) == 3
+    assert {t["slug"] for t in topos} == {
+        "starter-10-node",
+        "expanded-16-node",
+        "ongc-nazira-22-node",
+    }
 
     detail = client.get(f"/api/v1/topologies/{topos[0]['id']}").json()
     assert detail["base_node_spofs"] == ["HUB-RTR", "LSP-1", "RELAY-1"]
