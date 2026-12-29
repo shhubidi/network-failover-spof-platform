@@ -8,6 +8,7 @@ import networkx as nx
 from app.engine.graph_builder import (
     build_graph,
     edge_key,
+    resolve_policy_excluded_edges,
     resolve_shared_fate_edges,
 )
 from app.engine.spof import detect_spofs
@@ -29,6 +30,46 @@ def _island_controller(G: nx.Graph, component: set[str]) -> tuple[str | None, st
     return None, "Isolated (No Survival Server)"
 
 
+def _detect_active_active_shifts(
+    base_G: nx.Graph,
+    failed_nodes: set[str],
+    failed_edges: set[tuple[str, str]],
+    active_path_edges: list[list[str]],
+) -> list[dict[str, Any]]:
+    """Identify surviving active-active links on the active path absorbing load from failed peers."""
+    failed_aa_endpoints: set[str] = set()
+    for u, v, attrs in base_G.edges(data=True):
+        if attrs.get("link_mode") != "active-active":
+            continue
+        ek = edge_key(u, v)
+        if ek in failed_edges or u in failed_nodes or v in failed_nodes:
+            failed_aa_endpoints.add(u)
+            failed_aa_endpoints.add(v)
+
+    if not failed_aa_endpoints:
+        return []
+
+    shifts: list[dict[str, Any]] = []
+    for u, v in active_path_edges:
+        if not base_G.has_edge(u, v):
+            continue
+        attrs = base_G.edges[u, v]
+        if attrs.get("link_mode") == "active-active" and (
+            u in failed_aa_endpoints or v in failed_aa_endpoints
+        ):
+            cap = attrs.get("capacity") or attrs.get("type", "")
+            shifts.append(
+                {
+                    "u": u,
+                    "v": v,
+                    "type": attrs.get("type", ""),
+                    "capacity": cap,
+                    "note": f"100% load shifted to surviving active-active link {u} -- {v} ({cap})",
+                }
+            )
+    return shifts
+
+
 def simulate(
     data: dict[str, Any],
     failed_nodes: list[str] | set[str] | None = None,
@@ -37,14 +78,19 @@ def simulate(
     source: str = "CORE-1",
     target: str = "LSP-1",
     extra_edges: list[dict[str, Any]] | None = None,
+    traffic_class: str = "general",
 ) -> dict[str, Any]:
-    """Simulate node, link, and shared-fate outages with per-island VoIP failover."""
+    """Simulate node, link, and shared-fate outages with traffic_class policy and VoIP failover."""
     failed_n = set(failed_nodes or [])
     direct_failed_e = {edge_key(u, v) for u, v in (failed_edges or [])}
     sfg_failed_e = resolve_shared_fate_edges(data, failed_sfg, extra_edges=extra_edges)
     all_failed_e = direct_failed_e | sfg_failed_e
+    policy_excluded_e = resolve_policy_excluded_edges(
+        data, traffic_class=traffic_class, extra_edges=extra_edges
+    )
 
     base_G = build_graph(data, extra_edges=extra_edges)
+    base_G.remove_edges_from([e for e in policy_excluded_e if base_G.has_edge(*e)])
     base_node_spofs, base_link_spofs = detect_spofs(base_G)
 
     active_G = base_G.copy()
@@ -94,12 +140,22 @@ def simulate(
             path_status = f"{reason} -> {tgt_mode} ({tgt_ctrl})"
             status_level = "warning"
         else:
-            path_status = f"Isolated — No path from {source} and no survival server"
+            target_has_vc_only = any(target in e for e in policy_excluded_e)
+            if target_has_vc_only and traffic_class == "general":
+                path_status = (
+                    f"Isolated (General Data) — No general path from {source}; "
+                    f"MPLS link to {target} is reserved for video_conferencing"
+                )
+            else:
+                path_status = f"Isolated — No path from {source} and no survival server"
 
     active_path_edges = (
         [list(edge_key(active_path[i], active_path[i + 1])) for i in range(len(active_path) - 1)]
         if active_path and len(active_path) > 1
         else []
+    )
+    active_active_shifts = _detect_active_active_shifts(
+        base_G, failed_n, all_failed_e, active_path_edges
     )
 
     primary_candidates = [n["id"] for n in data["nodes"] if n["role"] == "core_primary"]
@@ -151,6 +207,7 @@ def simulate(
         "source": source,
         "target": target,
         "effective_source": effective_src,
+        "traffic_class": traffic_class,
         "base_path": base_path,
         "base_cost": base_cost,
         "active_path": active_path,
@@ -160,6 +217,8 @@ def simulate(
         "status_level": status_level,
         "resolved_failed_edges": [list(e) for e in sorted(all_failed_e)],
         "sfg_failed_edges": [list(e) for e in sorted(sfg_failed_e)],
+        "policy_excluded_edges": [list(e) for e in sorted(policy_excluded_e)],
+        "active_active_shifts": active_active_shifts,
         "base_node_spofs": base_node_spofs,
         "base_link_spofs": [list(e) for e in base_link_spofs],
         "active_node_spofs": active_node_spofs,

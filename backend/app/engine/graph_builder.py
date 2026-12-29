@@ -58,3 +58,21 @@ def resolve_shared_fate_edges(
         if edge.get("shared_fate_group") in sfg_set:
             affected.add(edge_key(edge["u"], edge["v"]))
     return affected
+
+def resolve_policy_excluded_edges(
+    data: dict[str, Any],
+    traffic_class: str = "general",
+    extra_edges: list[dict[str, Any]] | None = None,
+) -> set[tuple[str, str]]:
+    """Return canonical edge keys excluded by traffic_class routing policy.
+
+    Links tagged traffic_class='video_conferencing' (e.g. dedicated MPLS VC links)
+    are excluded from general data routing and failover.
+    """
+    if traffic_class == "video_conferencing":
+        return set()
+    excluded: set[tuple[str, str]] = set()
+    for edge in list(data.get("edges", [])) + list(extra_edges or []):
+        if edge.get("traffic_class") == "video_conferencing":
+            excluded.add(edge_key(edge["u"], edge["v"]))
+    return excluded

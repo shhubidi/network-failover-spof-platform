@@ -4,6 +4,7 @@ from app.engine.graph_builder import (
     edge_key,
     list_shared_fate_groups,
     load_topology_file,
+    resolve_policy_excluded_edges,
     resolve_shared_fate_edges,
 )
 from app.engine.spof import (
@@ -18,6 +19,7 @@ __all__ = [
     "edge_key",
     "list_shared_fate_groups",
     "load_topology_file",
+    "resolve_policy_excluded_edges",
     "resolve_shared_fate_edges",
     "simulate",
     "suggest_backup_links",
