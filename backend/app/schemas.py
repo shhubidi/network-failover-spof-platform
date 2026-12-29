@@ -2,8 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
-
+from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
@@ -48,6 +47,7 @@ class SimulationRequest(BaseModel):
     failed_edges: list[EdgePair] = Field(default_factory=list)
     failed_sfg: list[str] = Field(default_factory=list)
     extra_edges: list[ExtraEdgeSpec] = Field(default_factory=list)
+    traffic_class: Literal["general", "video_conferencing"] = "general"
 
 
 class IslandInfo(BaseModel):
@@ -63,6 +63,13 @@ class SiteStatusRow(BaseModel):
     controller: str | None
     path: list[str]
     cost: float | None
+
+class ActiveActiveShift(BaseModel):
+    u: str
+    v: str
+    type: str
+    capacity: str
+    note: str
 
 
 class SimulationResponse(BaseModel):
@@ -85,6 +92,9 @@ class SimulationResponse(BaseModel):
     islands: list[IslandInfo]
     isolated_count: int
     site_rows: list[SiteStatusRow]
+    traffic_class: str = "general"
+    policy_excluded_edges: list[list[str]] = Field(default_factory=list)
+    active_active_shifts: list[ActiveActiveShift] = Field(default_factory=list)
 
 
 class SuggestLinksRequest(BaseModel):

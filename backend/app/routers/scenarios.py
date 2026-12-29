@@ -32,6 +32,7 @@ def _build_summary(result: dict[str, Any]) -> dict[str, Any]:
         "base_link_spof_count": len(result["base_link_spofs"]),
         "isolated_count": result["isolated_count"],
         "island_count": len(result["islands"]),
+        "traffic_class": result.get("traffic_class", "general"),
     }
 
 

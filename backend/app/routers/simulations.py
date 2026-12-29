@@ -42,6 +42,7 @@ def run_simulation_for_request(
         source=source,
         target=target,
         extra_edges=[e.model_dump() for e in payload.extra_edges],
+        traffic_class=payload.traffic_class,
     )
     return topo, result
 
