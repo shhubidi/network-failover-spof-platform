@@ -62,13 +62,9 @@ network-failover-spof-platform/
 
     ```cmd
     cd backend
-
     python3.13 -m venv .venv
-    
     .venv\Scripts\activate.bat
-    
     pip install -r requirements.txt
-    
     uvicorn app.main:app --reload --port 8000
     ```
 
@@ -81,9 +77,7 @@ Swagger API Docs: http://127.0.0.1:8000/docs
 
     ```cmd
     cd frontend
-
     npm install
-    
     npm run dev
     ```
 
@@ -92,11 +86,8 @@ Web UI: http://localhost:5173
 3. Automated Test Suite (19 Tests)
 
     ```cmd
-    
     cd backend
-    
     .venv\Scripts\activate.bat
-    
     pytest -v
     ```
 
