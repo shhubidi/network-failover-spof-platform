@@ -10,6 +10,7 @@ from app.models import Topology
 SEED_FILES: list[tuple[str, bool]] = [
     ("topology_10_node.json", True),
     ("topology_16_node.json", False),
+    ("topology_nazira_22.json", False),
 ]
 
 
