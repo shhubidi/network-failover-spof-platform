@@ -60,29 +60,30 @@ network-failover-spof-platform/
 ## Local Setup & Runbook (Windows)
 1. Backend (Terminal 1)
 
-cd backend
-python3.13 -m venv .venv
-.venv\Scripts\activate.bat
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+    cd backend
+    python3.13 -m venv .venv
+    .venv\Scripts\activate.bat
+    pip install -r requirements.txt
+    uvicorn app.main:app --reload --port 8000
 
-    Health Check: http://127.0.0.1:8000/api/v1/health
 
-    Swagger API Docs: http://127.0.0.1:8000/docs
+Health Check: http://127.0.0.1:8000/api/v1/health
+
+Swagger API Docs: http://127.0.0.1:8000/docs
 
 2. Frontend (Terminal 2)
 
-cd frontend
-npm install
-npm run dev
+    cd frontend
+    npm install
+    npm run dev
 
-    Web UI: http://localhost:5173
+Web UI: http://localhost:5173
 
 3. Automated Test Suite (19 Tests)
 
-cd backend
-.venv\Scripts\activate.bat
-pytest -v
+    cd backend
+    .venv\Scripts\activate.bat
+    pytest -v
 
 ## REST API Overview (/api/v1)
 
