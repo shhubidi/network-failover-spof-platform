@@ -228,10 +228,7 @@ export default function App() {
                 onRemoveEdge={removeExtraEdge}
               />
             )}
-            <h2>Click-to-Fail Canvas</h2>
-            <p style={{ fontSize: "0.82rem", color: "var(--muted)", margin: 0 }}>
-              Click any node or link on the graph to fail or restore it in real time.
-            </p>
+            
             {(failedNodes.length > 0 || failedEdges.length > 0) && (
               <button
                 style={{ marginTop: 10, width: "100%" }}
@@ -264,20 +261,7 @@ export default function App() {
               onToggleEdge={toggleEdge}
             />
           )}
-          {topology && simulation && (
-            <SiteStatusTable
-              simulation={simulation}
-              requestPayload={{
-                topology_id: topology.id,
-                source,
-                target,
-                failed_nodes: failedNodes,
-                failed_edges: failedEdges,
-                failed_sfg: failedSfg,
-                extra_edges: extraEdges,
-              }}
-            />
-          )}
+          
           {currentSimRequest && simulation && (
             <SiteStatusTable
               simulation={simulation}

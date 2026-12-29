@@ -1,3 +1,13 @@
+export type TrafficClass = "general" | "video_conferencing";
+
+export interface ActiveActiveShift {
+  u: string;
+  v: string;
+  type: string;
+  capacity: string;
+  note: string;
+}
+
 export interface EdgePair {
   u: string;
   v: string;
@@ -28,6 +38,8 @@ export interface TopologyEdge {
   cost: number;
   capacity: string;
   shared_fate_group: string;
+  link_mode?: string;
+  traffic_class?: string;
 }
 
 export interface TopologySummary {
@@ -57,6 +69,7 @@ export interface SimulationRequest {
   failed_edges: EdgePair[];
   failed_sfg: string[];
   extra_edges: ExtraEdgeSpec[];
+  traffic_class?: TrafficClass;
 }
 
 export interface IslandInfo {
@@ -78,6 +91,7 @@ export interface SimulationResponse {
   source: string;
   target: string;
   effective_source: string;
+  traffic_class?: TrafficClass;
   base_path: string[] | null;
   base_cost: number | null;
   active_path: string[] | null;
@@ -87,6 +101,8 @@ export interface SimulationResponse {
   status_level: "success" | "warning" | "error";
   resolved_failed_edges: [string, string][];
   sfg_failed_edges: [string, string][];
+  policy_excluded_edges?: [string, string][];
+  active_active_shifts?: ActiveActiveShift[];
   base_node_spofs: string[];
   base_link_spofs: [string, string][];
   active_node_spofs: string[];
