@@ -14,6 +14,7 @@ import type {
   SimulationResponse,
   TopologyDetail,
   TopologySummary,
+  TrafficClass
 } from "./types/network";
 
 export default function App() {
@@ -28,7 +29,7 @@ export default function App() {
   const [failedEdges, setFailedEdges] = useState<EdgePair[]>([]);
   const [failedSfg, setFailedSfg] = useState<string[]>([]);
   const [extraEdges, setExtraEdges] = useState<ExtraEdgeSpec[]>([]);
-
+  const [trafficClass, setTrafficClass] = useState<TrafficClass>("general");
   const [simulation, setSimulation] = useState<SimulationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +69,7 @@ export default function App() {
         setFailedEdges([]);
         setFailedSfg([]);
         setExtraEdges([]);
+        setTrafficClass("general");
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Load failed");
       }
@@ -92,6 +94,7 @@ export default function App() {
           failed_edges: failedEdges,
           failed_sfg: failedSfg,
           extra_edges: extraEdges,
+          traffic_class: trafficClass,
         });
         if (!cancelled) setSimulation(sim);
       } catch (err) {
@@ -102,7 +105,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [topology, source, target, failedNodes, failedEdges, failedSfg, extraEdges]);
+  }, [topology, source, target, failedNodes, failedEdges, failedSfg, extraEdges, trafficClass]);
 
   const toggleNode = useCallback((nodeId: string) => {
     setFailedNodes((prev) =>
@@ -155,6 +158,7 @@ export default function App() {
       failed_edges: failedEdges,
       failed_sfg: failedSfg,
       extra_edges: extraEdges,
+      traffic_class: trafficClass,
     }
     : null;
 
@@ -204,18 +208,22 @@ export default function App() {
                 onToggleEdge={toggleEdge}
                 onToggleSfg={toggleSfg}
                 onRemoveExtraEdge={removeExtraEdge}
+                trafficClass={trafficClass}
+                onTrafficClassChange={setTrafficClass}
                 onApplyPreset={(p) => {
                   setSource(p.source);
                   setTarget(p.target);
                   setFailedNodes(p.failedNodes);
                   setFailedEdges(p.failedEdges);
                   setFailedSfg(p.failedSfg);
+                  setTrafficClass(p.trafficClass ?? "general");
                 }}
                 onClearAll={() => {
                   setFailedNodes([]);
                   setFailedEdges([]);
                   setFailedSfg([]);
                   setExtraEdges([]);
+                  setTrafficClass("general");
                 }}
               />
             )}

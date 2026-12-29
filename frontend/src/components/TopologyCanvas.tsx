@@ -72,6 +72,11 @@ export function TopologyCanvas({
         canonicalEdgeKey(u, v)
       )
     );
+    const policyExcludedSet = new Set(
+      (simulation?.policy_excluded_edges ?? []).map(([u, v]) =>
+        canonicalEdgeKey(u, v)
+      )
+    );
     const extraKeySet = new Set(
       extraEdges.map((e) => canonicalEdgeKey(e.u, e.v))
     );
@@ -84,6 +89,7 @@ export function TopologyCanvas({
       const isActive = activeEdgeSet.has(key);
       const isBridge = spofEdgeSet.has(key);
       const isExtra = extraKeySet.has(key);
+      const isPolicyExcluded = policyExcludedSet.has(key);
 
       let stroke = "#64748b";
       let strokeWidth = 2;
@@ -96,6 +102,10 @@ export function TopologyCanvas({
       } else if (isActive) {
         stroke = "#22c55e";
         strokeWidth = 4.5;
+      } else if (isPolicyExcluded) {
+        stroke = "#a855f7";
+        strokeWidth = 2.5;
+        strokeDasharray = "4 4";
       } else if (isBridge) {
         stroke = "#facc15";
         strokeWidth = 3;
@@ -111,7 +121,7 @@ export function TopologyCanvas({
         source: e.u,
         target: e.v,
         animated: isActive,
-        label: `${e.type}(${e.cost})${isExtra ? " +BK" : ""}`,
+        label: `${e.type}(${e.cost})${isPolicyExcluded ? " [VC-Only]" : ""}${isExtra ? " +BK" : ""}`,
         style: { stroke, strokeWidth, strokeDasharray, cursor: "pointer" },
         labelStyle: { fill: "#f1f5f9", fontSize: 11, fontWeight: 600 },
         labelBgStyle: { fill: "#0f172a", fillOpacity: 0.88 },
@@ -144,6 +154,7 @@ export function TopologyCanvas({
         <span className="legend-item"><span className="swatch" style={{ background: "#dc2626" }} />Failed / Isolated</span>
         <span className="legend-item"><span className="swatch" style={{ background: "#facc15" }} />Baseline SPOF (★ / Dashed)</span>
         <span className="legend-item"><span className="swatch" style={{ background: "#38bdf8" }} />Added Backup Link</span>
+        <span className="legend-item"><span className="swatch" style={{ background: "#a855f7" }} />MPLS VC-Only (Policy Excluded)</span>
       </div>
     </>
   );

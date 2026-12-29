@@ -48,6 +48,17 @@ export function MetricsBar({ simulation }: Props) {
           </span>
         )}
       </div>
+      {(simulation.active_active_shifts?.length ?? 0) > 0 && (
+        <div
+          className="status-banner warning"
+          style={{ fontSize: "0.82rem", display: "flex", flexDirection: "column", gap: 4 }}
+        >
+          <strong>Active-Active Redundancy Shift Detected:</strong>
+          {simulation.active_active_shifts!.map((s, idx) => (
+            <div key={`${s.u}-${s.v}-${idx}`}>• {s.note}</div>
+          ))}
+        </div>
+      )}
 
       <div className="card">
         <h3>Connected Islands ({simulation.islands.length}) &amp; VoIP Survival Controllers</h3>
